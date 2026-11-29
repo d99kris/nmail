@@ -18,11 +18,14 @@ if(NOT DEFINED CMAKE_INSTALL_MANDIR)
   set(CMAKE_INSTALL_MANDIR "${CMAKE_INSTALL_DATADIR}/man")
 endif()
 
-# Ccache
-find_program(CCACHE_PROGRAM ccache)
-if(CCACHE_PROGRAM)
-  message(STATUS "Found ccache")
-  set_property(GLOBAL PROPERTY RULE_LAUNCH_COMPILE "${CCACHE_PROGRAM}")
+# Ccache (optional)
+option(ENABLE_CCACHE "Use ccache" ON)
+if(ENABLE_CCACHE)
+  find_program(CCACHE_PROGRAM ccache)
+    if(CCACHE_PROGRAM)
+    message(STATUS "Found ccache")
+    set_property(GLOBAL PROPERTY RULE_LAUNCH_COMPILE "${CCACHE_PROGRAM}")
+  endif()
 endif()
 
 # Build type
@@ -609,10 +612,12 @@ if(HAS_STATIC_EXTLIBS)
 endif()
 
 # Dependency libuuid
-find_library(LIBUUID_LIBRARIES NAMES uuid)
-find_path(LIBUUID_HEADERS uuid.h PATH_SUFFIXES uuid/)
-if(NOT LIBUUID_HEADERS)
-  message(FATAL_ERROR "ERROR: Could not find libuuid headers")
+if(NOT ${CMAKE_SYSTEM_NAME} MATCHES "OpenBSD|FreeBSD")
+  find_library(LIBUUID_LIBRARIES NAMES uuid)
+  find_path(LIBUUID_HEADERS uuid.h PATH_SUFFIXES uuid/)
+  if(NOT LIBUUID_HEADERS)
+    message(FATAL_ERROR "ERROR: Could not find libuuid headers")
+  endif()
 endif()
 # On macOS the uuid_generate/uuid_unparse symbols live in libSystem and the
 # <uuid/uuid.h> header ships in the SDK, so no standalone libuuid is required
