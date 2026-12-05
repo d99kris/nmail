@@ -15,10 +15,9 @@
 #include <arpa/nameser.h>
 #include <netdb.h>
 #include <resolv.h>
+#ifndef NS_MAXDNAME
+#define NS_MAXDNAME MAXDNAME // OpenBSD
 #endif
-
-#if defined(__OpenBSD__)
-#define NS_MAXDNAME MAXDNAME
 #endif
 
 #include "config.h"

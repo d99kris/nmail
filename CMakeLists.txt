@@ -18,11 +18,11 @@ if(NOT DEFINED CMAKE_INSTALL_MANDIR)
   set(CMAKE_INSTALL_MANDIR "${CMAKE_INSTALL_DATADIR}/man")
 endif()
 
-# Ccache (optional)
-option(ENABLE_CCACHE "Use ccache" ON)
-if(ENABLE_CCACHE)
+# Ccache
+option(HAS_CCACHE "Use ccache if found" ON)
+if(HAS_CCACHE)
   find_program(CCACHE_PROGRAM ccache)
-    if(CCACHE_PROGRAM)
+  if(CCACHE_PROGRAM)
     message(STATUS "Found ccache")
     set_property(GLOBAL PROPERTY RULE_LAUNCH_COMPILE "${CCACHE_PROGRAM}")
   endif()
@@ -612,28 +612,35 @@ if(HAS_STATIC_EXTLIBS)
 endif()
 
 # Dependency libuuid
-if(NOT ${CMAKE_SYSTEM_NAME} MATCHES "OpenBSD|FreeBSD")
+if(${CMAKE_SYSTEM_NAME} MATCHES "OpenBSD|FreeBSD")
+  # On OpenBSD and FreeBSD the BSD uuid_create/uuid_to_string API lives in libc
+  # with <uuid.h>, so no standalone libuuid is looked for: the e2fsprogs one
+  # comes with a <uuid/uuid.h> that shadows libc's <uuid.h>, and ossp-uuid has
+  # uuid_create symbol clashes with libc's and breaks Xapian. Set explicitly,
+  # so values cached by an earlier configure are not used either.
+  set(LIBUUID_LIBRARIES "")
+  set(LIBUUID_HEADERS "")
+  message(STATUS "Found libuuid: libc")
+else()
   find_library(LIBUUID_LIBRARIES NAMES uuid)
   find_path(LIBUUID_HEADERS uuid.h PATH_SUFFIXES uuid/)
   if(NOT LIBUUID_HEADERS)
     message(FATAL_ERROR "ERROR: Could not find libuuid headers")
   endif()
+  # On macOS the uuid_generate/uuid_unparse symbols live in libSystem and the
+  # <uuid/uuid.h> header ships in the SDK, so no standalone libuuid is required
+  # (a static deps build in particular need not ship one).
+  if(NOT LIBUUID_LIBRARIES AND NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+    message(FATAL_ERROR "ERROR: Could not find libuuid")
+  endif()
+  # When no standalone libuuid exists (the macOS case above), find_library leaves
+  # LIBUUID_LIBRARIES as the literal "LIBUUID_LIBRARIES-NOTFOUND"; scrub it to
+  # empty so it does not land on the target link line below as a bogus library.
+  if(NOT LIBUUID_LIBRARIES)
+    set(LIBUUID_LIBRARIES "")
+  endif()
+  message(STATUS "Found libuuid: ${LIBUUID_LIBRARIES} and ${LIBUUID_HEADERS}")
 endif()
-# On macOS the uuid_generate/uuid_unparse symbols live in libSystem and the
-# <uuid/uuid.h> header ships in the SDK, so no standalone libuuid is required
-# (a static deps build in particular need not ship one). On OpenBSD and FreeBSD
-# the BSD uuid_create/uuid_to_string API lives in libc with <uuid.h>; avoid
-# ossp-uuid due to uuid_create symbol clashes with libc's and breaks Xapian.
-if(NOT LIBUUID_LIBRARIES AND NOT ${CMAKE_SYSTEM_NAME} MATCHES "Darwin|OpenBSD|FreeBSD")
-  message(FATAL_ERROR "ERROR: Could not find libuuid")
-endif()
-# When no standalone libuuid exists (the macOS case above), find_library leaves
-# LIBUUID_LIBRARIES as the literal "LIBUUID_LIBRARIES-NOTFOUND"; scrub it to
-# empty so it does not land on the target link line below as a bogus library.
-if(NOT LIBUUID_LIBRARIES)
-  set(LIBUUID_LIBRARIES "")
-endif()
-message(STATUS "Found libuuid: ${LIBUUID_LIBRARIES} and ${LIBUUID_HEADERS}")
 
 # Dependency platform specifics
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")

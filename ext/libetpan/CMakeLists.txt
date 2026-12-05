@@ -26,7 +26,8 @@ function(check_include_add_define header define loglevel)
 endfunction()
 
 # Ccache
-if(ENABLE_CCACHE)
+option(HAS_CCACHE "Use ccache if found" ON)
+if(HAS_CCACHE)
   find_program(CCACHE_PROGRAM ccache)
   if(CCACHE_PROGRAM)
     message(STATUS "Found ccache")
