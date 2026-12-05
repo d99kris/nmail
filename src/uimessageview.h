@@ -39,14 +39,24 @@ private:
   void MessageFindNext();
   const std::vector<std::wstring>& GetCachedWordWrapLines(const std::string& p_Folder, uint32_t p_Uid);
   std::string GetHeaderLabel(const std::string& p_Name) const;
+  bool IsCompactHeaderSelfShown(const std::string& p_Addrs, bool p_HasOtherRecipients = false) const;
 
 private:
+  // compact header visibility of own address line, i.e. to, or from in sent folder
+  enum CompactHeaderShowSelf
+  {
+    CompactHeaderShowSelfNever = 0,
+    CompactHeaderShowSelfIfOthers = 1,
+    CompactHeaderShowSelfAlways = 2,
+  };
+
   // message view header value column, labels as in compose, e.g. "Reply-To: "
   static const size_t HEADER_VALUE_COL = 10;
   // min header value width for wrapping with hanging indent
   static const size_t HEADER_VALUE_MIN_WIDTH = 30;
 
   bool m_AlignHeaderLabels = true;
+  int m_CompactHeaderShowSelf = CompactHeaderShowSelfIfOthers;
   bool m_FullHeaderIncludeLocal = false;
   bool m_PersistFindQuery = false;
   bool m_PlainViewLinks = false;

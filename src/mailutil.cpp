@@ -16,6 +16,7 @@
 #include <libetpan/mailimap.h>
 #include <libetpan/mailmime.h>
 
+#include "contact.h"
 #include "strutil.h"
 
 std::string MailUtil::m_LocalizedSubjectPrefixes;
@@ -154,6 +155,18 @@ std::vector<std::string> MailUtil::SplitAddrsUnquote(const std::string& p_Str)
 {
   std::vector<std::string> vec = StrUtil::SplitQuoted(p_Str, true);
   return vec;
+}
+
+// whether address list has any entry other than the specified address, compared without name
+bool MailUtil::HasOtherAddrs(const std::string& p_Addrs, const std::string& p_Addr)
+{
+  const std::string addr = StrUtil::ToLower(StrUtil::Trim(p_Addr));
+  for (const std::string& str : SplitAddrs(p_Addrs))
+  {
+    if (StrUtil::ToLower(StrUtil::Trim(Contact::FromString(str).GetAddress())) != addr) return true;
+  }
+
+  return false;
 }
 
 std::string MailUtil::EscapeName(const std::string& p_Str)

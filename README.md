@@ -920,6 +920,7 @@ file (platform-dependent defaults are left empty below):
     bottom_reply=0
     cancel_without_confirm=0
     colors_enabled=1
+    compact_header_show_self=1
     compose_backup_interval_sec=10
     compose_line_wrap=0
     delete_without_confirm=0
@@ -984,6 +985,17 @@ Allow cancelling email compose without confirmation prompt (default disabled).
 ### colors_enabled
 
 Enable terminal color output (default enabled).
+
+### compact_header_show_self
+
+Specify whether compact headers (see `show_compact_header`) shall show the
+header line holding one's own address when viewing an email, i.e. the `To`
+line, or the `From` line for emails in the sent folder. Supported options:
+
+    0 = never show
+    1 = show only if containing other address(es) than own address, or if
+        the email has other recipients in Cc / Bcc (default)
+    2 = always show
 
 ### compose_backup_interval_sec
 

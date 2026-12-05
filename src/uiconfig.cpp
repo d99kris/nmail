@@ -52,6 +52,7 @@ void UiConfig::Init()
     { "invalid_input_notify", "1" },
     { "full_header_include_local", "0" },
     { "show_compact_header", "1" },
+    { "compact_header_show_self", "1" },
     { "tab_size", "8" },
     { "search_show_folder", "1" },
     { "localized_subject_prefixes", "" },

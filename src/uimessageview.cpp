@@ -18,6 +18,7 @@
 #include "fileutil.h"
 #include "flag.h"
 #include "loghelp.h"
+#include "mailutil.h"
 #include "strutil.h"
 #include "textstyle.h"
 #include "textutil.h"
@@ -30,6 +31,9 @@ UiMessageView::UiMessageView(Ui* p_Ui)
   : UiScreenView(p_Ui)
 {
   m_AlignHeaderLabels = UiConfig::GetBool("align_header_labels");
+  m_CompactHeaderShowSelf = StrUtil::Bound((int)CompactHeaderShowSelfNever,
+                                           UiConfig::GetNum("compact_header_show_self"),
+                                           (int)CompactHeaderShowSelfAlways);
   m_FullHeaderIncludeLocal = UiConfig::GetBool("full_header_include_local");
   m_PersistFindQuery = UiConfig::GetBool("persist_find_query");
   m_PlainViewLinks = UiConfig::GetBool("plain_view_links");
@@ -103,10 +107,20 @@ void UiMessageView::Draw()
       }
       else if (m_ShowCompactHeader)
       {
-        // names only, without reply-to
+        // names only, without reply-to, and own address line as configured
+        const bool isSentFolder = (folder == model->m_SentFolder);
         ss << GetHeaderLabel("Date") << header.GetDateTime() << "\n";
-        ss << GetHeaderLabel("From") << header.GetShortFrom() << "\n";
-        ss << GetHeaderLabel("To") << header.GetShortTo() << "\n";
+        if (!isSentFolder || IsCompactHeaderSelfShown(header.GetFrom()))
+        {
+          ss << GetHeaderLabel("From") << header.GetShortFrom() << "\n";
+        }
+
+        const bool hasCopyRecipients = !header.GetCc().empty() || !header.GetBcc().empty();
+        if (isSentFolder || IsCompactHeaderSelfShown(header.GetTo(), hasCopyRecipients))
+        {
+          ss << GetHeaderLabel("To") << header.GetShortTo() << "\n";
+        }
+
         if (!header.GetCc().empty())
         {
           ss << GetHeaderLabel("Cc") << header.GetShortCc() << "\n";
@@ -1035,6 +1049,19 @@ std::string UiMessageView::GetHeaderLabel(const std::string& p_Name) const
 
   const size_t nameWidth = HEADER_VALUE_COL - 2;
   return p_Name + std::string((p_Name.size() < nameWidth) ? (nameWidth - p_Name.size()) : 0, ' ') + ": ";
+}
+
+// whether compact header shows own address line, i.e. to, or from in sent folder
+bool UiMessageView::IsCompactHeaderSelfShown(const std::string& p_Addrs, bool p_HasOtherRecipients /*= false*/) const
+{
+  if (m_CompactHeaderShowSelf == CompactHeaderShowSelfNever) return false;
+
+  if (m_CompactHeaderShowSelf == CompactHeaderShowSelfAlways) return true;
+
+  // own address shown along with other recipients, e.g. to line when there is a cc line
+  if (p_HasOtherRecipients && !p_Addrs.empty()) return true;
+
+  return MailUtil::HasOtherAddrs(p_Addrs, m_Model->GetAddress());
 }
 
 std::string UiMessageView::GetBodyText(Body& p_Body)

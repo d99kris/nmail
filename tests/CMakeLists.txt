@@ -12,9 +12,11 @@
 set(NMAILTEST_SOURCES
   ../src/apputil.cpp
   ../src/config.cpp
+  ../src/contact.cpp
   ../src/extutil.cpp
   ../src/fileutil.cpp
   ../src/log.cpp
+  ../src/mailutil.cpp
   ../src/mainconfig.cpp
   ../src/strutil.cpp
   ../src/sysutil.cpp
@@ -61,3 +63,4 @@ endmacro()
 add_unit_test(test001)
 add_unit_test(test002)
 add_unit_test(test003)
+add_unit_test(test004)

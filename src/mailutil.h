@@ -27,6 +27,7 @@ public:
   static std::string DecodeUrl(const std::string& p_Str);
   static std::vector<std::string> SplitAddrs(const std::string& p_Str);
   static std::vector<std::string> SplitAddrsUnquote(const std::string& p_Str);
+  static bool HasOtherAddrs(const std::string& p_Addrs, const std::string& p_Addr);
   static std::string EscapeName(const std::string& p_Str);
   static std::string GetDomainName(const std::string& p_HostAddress);
 
