@@ -17,6 +17,10 @@
 #include <resolv.h>
 #endif
 
+#if defined(__OpenBSD__)
+#define NS_MAXDNAME MAXDNAME
+#endif
+
 #include "config.h"
 #include "loghelp.h"
 #include "providers.h"
