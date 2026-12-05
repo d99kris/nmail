@@ -762,9 +762,10 @@ void UiComposeView::SetComposeStr(int p_HeaderField, const std::wstring& p_Str)
 
 std::wstring UiComposeView::GetComposeBodyForSend()
 {
+  std::wstring body;
   if (m_ComposeLineWrap == Ui::LineWrapNone)
   {
-    return m_ComposeMessageStr;
+    body = m_ComposeMessageStr;
   }
   else if (m_ComposeLineWrap == Ui::LineWrapFormatFlowed)
   {
@@ -774,17 +775,21 @@ std::wstring UiComposeView::GetComposeBodyForSend()
     const int expandTabSize = 0; // disabled
     std::vector<std::wstring> indentBodyLines =
       TextUtil::WordWrap(m_ComposeMessageStr, 72, processFlowed, outputFlowed, quoteWrap, expandTabSize);
-    return StrUtil::Join(indentBodyLines);
+    body = StrUtil::Join(indentBodyLines);
   }
   else if (m_ComposeLineWrap == Ui::LineWrapHardWrap)
   {
-    return StrUtil::Join(m_ComposeMessageLines);
+    body = StrUtil::Join(m_ComposeMessageLines);
   }
   else
   {
     LOG_WARNING("invalid line wrap %d", m_ComposeLineWrap);
   }
-  return L"";
+
+  // strip trailing linebreaks
+  body.erase(body.find_last_not_of(L'\n') + 1);
+
+  return body;
 }
 
 int UiComposeView::GetCurrentHeaderField()
@@ -1243,11 +1248,7 @@ void UiComposeView::OnEnter()
         Header& header = hit->second;
         Body& body = bit->second;
 
-        std::string bodyText = body.GetTextPlain();
-        if ((folder != model->m_DraftsFolder) && !bodyText.empty() && bodyText[bodyText.size() - 1] == '\n')
-        {
-          bodyText = bodyText.substr(0, bodyText.size() - 1);
-        }
+        const std::string bodyText = StrUtil::TrimRight(body.GetTextPlain(), "\r\n");
 
         m_ComposeMessageStr = StrUtil::ToWString(bodyText);
         StrUtil::StripCR(m_ComposeMessageStr);
@@ -1332,11 +1333,7 @@ void UiComposeView::OnEnter()
       Header& header = hit->second;
       Body& body = bit->second;
 
-      std::string bodyText = m_MessageView->GetBodyText(body);
-      if (!bodyText.empty() && bodyText[bodyText.size() - 1] == '\n')
-      {
-        bodyText = bodyText.substr(0, bodyText.size() - 1);
-      }
+      const std::string bodyText = StrUtil::TrimRight(m_MessageView->GetBodyText(body), "\r\n");
 
       std::string indentBodyText = TextUtil::AddIndent(bodyText, "> ");
       const int quotedMaxLen = 78;
@@ -1503,11 +1500,7 @@ void UiComposeView::OnEnter()
           StrUtil::ToWString("Cc: " + header.GetCc() + "\n");
       }
 
-      std::string bodyText = m_MessageView->GetBodyText(body);
-      if (!bodyText.empty() && bodyText[bodyText.size() - 1] == '\n')
-      {
-        bodyText = bodyText.substr(0, bodyText.size() - 1);
-      }
+      const std::string bodyText = StrUtil::TrimRight(m_MessageView->GetBodyText(body), "\r\n");
 
       m_ComposeMessageStr += StrUtil::ToWString("\n" + bodyText);
       StrUtil::StripCR(m_ComposeMessageStr);
@@ -1567,6 +1560,12 @@ void UiComposeView::OnEnter()
     }
 
     m_IsComposeHeader = true;
+  }
+
+  // end non-empty message with linebreak
+  if (!m_ComposeMessageStr.empty() && (m_ComposeMessageStr.back() != L'\n'))
+  {
+    m_ComposeMessageStr += L'\n';
   }
 }
 
