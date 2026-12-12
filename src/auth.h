@@ -45,6 +45,7 @@ private:
   static std::string GetClientId();
   static std::string GetClientSecret();
   static std::map<std::string, std::string> GetDefaultTokens();
+  static std::string GetToken(const std::string& p_Name);
   static int64_t GetCurrentTimeSec();
   static void UpdateExpiryTime();
   static void LogTokenStoreMetadata();

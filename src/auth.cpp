@@ -132,22 +132,19 @@ bool Auth::GenerateToken(const std::string& p_Auth)
 std::string Auth::GetName()
 {
   std::lock_guard<std::mutex> lock(m_Mutex);
-  Config tokens(GetTokenStoreTempPath(), GetDefaultTokens(), true);
-  return tokens.Get("name");
+  return GetToken("name");
 }
 
 std::string Auth::GetEmail()
 {
   std::lock_guard<std::mutex> lock(m_Mutex);
-  Config tokens(GetTokenStoreTempPath(), GetDefaultTokens(), true);
-  return tokens.Get("email");
+  return GetToken("email");
 }
 
 std::string Auth::GetAccessToken()
 {
   std::lock_guard<std::mutex> lock(m_Mutex);
-  Config tokens(GetTokenStoreTempPath(), GetDefaultTokens(), true);
-  return tokens.Get("access_token");
+  return GetToken("access_token");
 }
 
 bool Auth::IsOAuthEnabled()
@@ -295,6 +292,15 @@ std::map<std::string, std::string> Auth::GetDefaultTokens()
     { "token_type", "" },
   };
   return defaultTokens;
+}
+
+// a missing token store must not be created, as that triggers reauthentication
+std::string Auth::GetToken(const std::string& p_Name)
+{
+  if (!FileUtil::Exists(GetTokenStoreTempPath())) return "";
+
+  Config tokens(GetTokenStoreTempPath(), GetDefaultTokens(), true);
+  return tokens.Get(p_Name);
 }
 
 int64_t Auth::GetCurrentTimeSec()

@@ -13,7 +13,11 @@ nmail is not verified by Google, so Gmail OAuth 2.0 access is limited to
 invited users. To request an invite, send an email to `d99kris at gmail dot com`
 with subject `nmail google oauth2 invite` from the Google account to invite.
 
-Alternatively you may set up your own OAuth 2.0 application, see
+Google also limits logins of invited users to seven days, after which nmail
+opens the web browser to log in again.
+
+Alternatively you may set up your own OAuth 2.0 application, which requires no
+invite and has no such time limit, see
 [Custom OAuth 2.0 Application](#custom-oauth-20-application).
 
 ### Gmail
@@ -82,4 +86,5 @@ in `~/.config/nmail/auth.conf`:
     oauth2_client_id=
     oauth2_client_secret=
 
-Detailed instructions for registering an application are not yet available.
+Refer to [Custom OAuth 2.0 Application for Gmail](/doc/OAUTH2-CUSTOM.md) for
+instructions on registering an application with Google.

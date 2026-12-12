@@ -9,7 +9,7 @@
 
 #include "buildinfo.h"
 
-#define NMAIL_VERSION "5.18.25"
+#define NMAIL_VERSION "5.19.1"
 
 std::string Version::GetBuildOs()
 {

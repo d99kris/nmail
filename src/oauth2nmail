@@ -26,7 +26,7 @@ import time
 import urllib.parse
 import webbrowser
 
-version = "1.08"
+version = "1.09"
 httpTimeoutSec = 30
 providers = {
     "gmail-oauth2": {
@@ -576,9 +576,9 @@ def refresh(provider, client_id, client_secret, token_store):
     # read token store
     tokens = read_tokens(token_store)
 
-    # ensure refresh_token is present; fall through to a full reauth if not
-    # (e.g. missing/empty tokens file) — mirrors the token-expired path below
-    if "refresh_token" not in tokens:
+    # ensure refresh_token is set; fall through to a full reauth if not (e.g.
+    # missing tokens file, or empty value) — mirrors the token-expired path below
+    if not tokens.get("refresh_token"):
         sys.stderr.write("refresh_token not set in " + token_store + "\n")
         sys.stderr.write("attempt to reauthenticate\n")
         return generate(provider, client_id, client_secret, token_store)
