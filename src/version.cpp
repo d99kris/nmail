@@ -1,6 +1,6 @@
 // version.cpp
 //
-// Copyright (c) 2022-2026 Kristofer Berggren
+// Copyright (c) 2022-2027 Kristofer Berggren
 // All rights reserved.
 //
 // nmail is distributed under the MIT license, see LICENSE for details.
@@ -9,7 +9,7 @@
 
 #include "buildinfo.h"
 
-#define NMAIL_VERSION "5.19.1"
+#define NMAIL_VERSION "5.19.2"
 
 std::string Version::GetBuildOs()
 {
